@@ -1,12 +1,13 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using CoffeeShop.Infrastructure.Models;
 
 namespace CoffeeShop.Infrastructure;
 
 /// <summary>
-/// Контекст бази даних CoffeeShop, що використовує Entity Framework Core та SQLite
+/// Контекст бази даних CoffeeShop, що використовує Entity Framework Core, SQLite та ASP.NET Core Identity
 /// </summary>
-public class CoffeeShopContext : DbContext
+public class CoffeeShopContext : IdentityDbContext<CoffeeShopUser>
 {
     public DbSet<BeverageModel> Beverages { get; set; } = null!;
     public DbSet<CoffeeBeverageModel> CoffeeBeverages { get; set; } = null!;
@@ -41,6 +42,8 @@ public class CoffeeShopContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+
         // ---- TPT (Table-per-Type) для ієрархії напоїв ----
         modelBuilder.Entity<BeverageModel>(entity =>
         {
@@ -54,14 +57,14 @@ public class CoffeeShopContext : DbContext
 
         modelBuilder.Entity<CoffeeBeverageModel>(entity =>
         {
-            entity.ToTable("CoffeeBeverages"); // TPT: окрема таблиця для кави
+            entity.ToTable("CoffeeBeverages");
             entity.Property(e => e.CoffeeBeansOrigin).HasMaxLength(200);
             entity.Property(e => e.MilkType).HasMaxLength(100);
         });
 
         modelBuilder.Entity<TeaBeverageModel>(entity =>
         {
-            entity.ToTable("TeaBeverages"); // TPT: окрема таблиця для чаю
+            entity.ToTable("TeaBeverages");
             entity.Property(e => e.TeaVariety).HasMaxLength(200);
         });
 
@@ -74,7 +77,6 @@ public class CoffeeShopContext : DbContext
             entity.Property(e => e.Shift).HasMaxLength(50);
             entity.Property(e => e.HourlyRate).HasColumnType("decimal(10,2)");
 
-            // Один-до-багатьох: Barista -> OrderReceipts
             entity.HasMany(e => e.Orders)
                   .WithOne(o => o.Barista)
                   .HasForeignKey(o => o.BaristaId)
