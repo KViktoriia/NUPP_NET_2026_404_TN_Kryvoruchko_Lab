@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using CoffeeShop.Infrastructure.Services;
 using CoffeeShop.REST.Models;
 using DbBeverage = CoffeeShop.Infrastructure.Models.BeverageModel;
@@ -17,13 +18,7 @@ public class BeveragesController : ControllerBase
         _beverageService = beverageService;
     }
 
-    /// <summary>
-    /// Отримати список всіх напоїв або частину списку за допомогою пагінації
-    /// </summary>
-    /// <param name="page">Номер сторінки (від 1)</param>
-    /// <param name="amount">Кількість елементів на сторінці</param>
-    /// <response code="200">Успішне отримання списку напоїв</response>
-    /// <response code="400">Некоректні параметри пагінації</response>
+    [AllowAnonymous]
     [HttpGet]
     [ProducesResponseType(typeof(IEnumerable<BeverageModel>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -47,12 +42,7 @@ public class BeveragesController : ControllerBase
         return Ok(entities.Select(b => b.ToDto()));
     }
 
-    /// <summary>
-    /// Отримати напій за ідентифікатором
-    /// </summary>
-    /// <param name="id">ID напою</param>
-    /// <response code="200">Напій знайдений</response>
-    /// <response code="404">Напій не знайдений</response>
+    [AllowAnonymous]
     [HttpGet("{id:int}", Name = "GetBeverageById")]
     [ProducesResponseType(typeof(BeverageModel), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -67,12 +57,7 @@ public class BeveragesController : ControllerBase
         return Ok(entity.ToDto());
     }
 
-    /// <summary>
-    /// Створити новий напій
-    /// </summary>
-    /// <param name="model">Дані для створення напою</param>
-    /// <response code="201">Напій успішно створений</response>
-    /// <response code="400">Невалідні дані</response>
+    [Authorize(Roles = "Admin,Barista")]
     [HttpPost]
     [ProducesResponseType(typeof(BeverageModel), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -95,14 +80,7 @@ public class BeveragesController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = dto.Id }, dto);
     }
 
-    /// <summary>
-    /// Оновити дані існуючого напою
-    /// </summary>
-    /// <param name="id">ID напою</param>
-    /// <param name="model">Оновлені дані</param>
-    /// <response code="200">Дані успішно оновлені</response>
-    /// <response code="400">Невалідні дані</response>
-    /// <response code="404">Напій не знайдений</response>
+    [Authorize(Roles = "Admin,Barista")]
     [HttpPut("{id:int}")]
     [ProducesResponseType(typeof(BeverageModel), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -131,12 +109,7 @@ public class BeveragesController : ControllerBase
         return Ok(existingEntity.ToDto());
     }
 
-    /// <summary>
-    /// Видалити напій за ідентифікатором
-    /// </summary>
-    /// <param name="id">ID напою</param>
-    /// <response code="204">Напій успішно видалений</response>
-    /// <response code="404">Напій не знайдений</response>
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
